@@ -1,0 +1,172 @@
+================================================================
+TP DE INVESTIGACION - ARCHIVOS
+Respuestas Teoricas (Ejercicios 1, 2 y 3)
+================================================================
+
+----------------------------------------------------------------
+EJERCICIO 1 - DEFINICIONES
+----------------------------------------------------------------
+
+ARCHIVO:
+Conjunto de datos relacionados almacenados de forma persistente en un
+dispositivo de almacenamiento secundario (disco, pendrive, etc.),
+identificado por un nombre. A diferencia de las variables, su contenido
+no se pierde al terminar el programa.
+
+MEZCLA DE ARCHIVOS:
+Operacion que combina dos o mas archivos ordenados por la misma clave
+en un unico archivo resultante, tambien ordenado. Se incluyen todos los
+registros de todos los archivos.
+
+APAREO DE ARCHIVOS:
+Operacion que relaciona registros de dos archivos mediante una clave
+comun. Solo se procesan los registros que tienen coincidencia de clave
+entre ambos archivos (similar a un JOIN en bases de datos).
+
+CORTE DE CONTROL:
+Tecnica de procesamiento de archivos que agrupa registros segun el valor
+de un campo clave. Cada vez que ese campo cambia de valor, se realiza un
+"corte": se calculan totales del grupo anterior y se reinician los
+acumuladores.
+
+----------------------------------------------------------------
+EJERCICIO 2 - DESCRIPCION DE OPERACIONES
+----------------------------------------------------------------
+
+MEZCLA:
+Se leen dos archivos ordenados en paralelo. En cada paso se comparan las
+claves actuales de ambos y se escribe en el archivo resultado el registro
+con la clave menor, avanzando solo en ese archivo. Se repite hasta agotar
+ambos archivos.
+
+APAREO:
+Se recorren dos archivos en paralelo buscando coincidencias de clave.
+Si las claves coinciden, se combinan los datos de ambos registros en el
+resultado y se avanza en los dos archivos. Si no coinciden, se avanza en
+el archivo con la clave menor sin generar salida.
+
+CORTE DE CONTROL:
+Se recorre el archivo guardando el valor actual de la clave de control.
+Cuando ese valor cambia, se imprime el subtotal del grupo anterior, se
+reinician los acumuladores y se actualiza la clave. Al final se imprime
+el total general.
+
+----------------------------------------------------------------
+EJERCICIO 3 - PREGUNTAS CONCEPTUALES
+----------------------------------------------------------------
+
+? Que diferencia hay entre un arreglo y un archivo?
+El arreglo es una estructura en memoria RAM: es temporal, se pierde al
+terminar el programa y su tamano es fijo. El archivo es persistente en
+disco, sobrevive entre ejecuciones y puede crecer dinamicamente.
+
+? Que diferencia hay entre mezcla y apareo?
+En la mezcla se incluyen todos los registros de ambos archivos en el
+resultado. En el apareo solo se procesan los registros que tienen clave
+coincidente en ambos archivos; los que no coinciden se descartan.
+
+? Como se clasifican los archivos segun el metodo de acceso?
+- Secuencial: se leen de principio a fin en orden.
+- Directo (aleatorio): se accede a cualquier registro por posicion.
+- Indexado: se accede mediante un indice que apunta al registro.
+
+? Como se clasifican los archivos segun el tipo de contenido?
+- Archivos de texto: datos en formato ASCII legible.
+- Archivos binarios: datos en formato interno del sistema.
+
+? Que diferencia hay entre un archivo de texto y uno binario?
+En el archivo de texto los datos se almacenan como caracteres ASCII
+(los numeros se guardan como cadenas). En el binario se guarda la
+representacion interna del dato (un int ocupa 4 bytes exactos), lo
+que es mas eficiente en espacio y velocidad pero no legible con un
+editor de texto.
+
+? Por que no se puede abrir un archivo?
+Posibles causas: el archivo no existe (modo r), el path es incorrecto,
+el programa no tiene permisos suficientes, o el archivo ya esta en uso
+por otro proceso.
+
+? Por que es necesario cerrar los archivos al final?
+Porque los datos pueden quedar en el buffer sin escribirse al disco.
+fclose() vacia el buffer, confirma la escritura y libera los recursos
+del sistema operativo. No cerrarlo puede causar perdida de datos o
+corrupcion del archivo.
+
+----------------------------------------------------------------
+EJERCICIO 3 - MODOS DE APERTURA (fopen)
+----------------------------------------------------------------
+
+r   -> Lectura. El archivo debe existir.
+w   -> Escritura. Crea el archivo o borra el contenido si ya existe.
+a   -> Append. Escribe al final. Crea el archivo si no existe.
+r+  -> Lectura y escritura. El archivo debe existir.
+w+  -> Lectura y escritura. Crea o trunca.
+a+  -> Lectura y append. Crea si no existe.
+rb  -> Lectura en modo binario.
+wb  -> Escritura en modo binario.
+ab  -> Append en modo binario.
+r+b -> Lectura/escritura binaria. El archivo debe existir.
+w+b -> Lectura/escritura binaria. Crea o trunca.
+a+b -> Lectura/append binario.
+
+Modos t y b:
+  t: modo texto (es el modo por defecto, se suele omitir).
+  b: modo binario.
+
+----------------------------------------------------------------
+EJERCICIO 3 - FUNCIONES DE ARCHIVO
+----------------------------------------------------------------
+
+fopen()  -> Abre un archivo y retorna un puntero FILE.
+fclose() -> Cierra el archivo, vuelca el buffer y libera recursos.
+fgets()  -> Lee una linea (cadena) del archivo de texto.
+fputs()  -> Escribe una cadena en el archivo de texto.
+fseek()  -> Mueve el puntero de posicion dentro del archivo.
+fprintf()-> Escribe datos formateados en el archivo (como printf).
+fscanf() -> Lee datos formateados del archivo (como scanf).
+feof()   -> Retorna verdadero si se llego al fin del archivo.
+ferror() -> Indica si ocurrio un error en la ultima operacion.
+rewind() -> Mueve el puntero al inicio del archivo.
+remove() -> Elimina un archivo del disco.
+fflush() -> Vacia el buffer forzando la escritura en disco.
+
+----------------------------------------------------------------
+EJERCICIO 3 - PREGUNTAS SOBRE CODIGO
+----------------------------------------------------------------
+
+4. Que significa "FILE *nombrearchivo"?
+Es un puntero a una estructura de tipo FILE, que contiene internamente
+toda la informacion del archivo abierto: posicion actual, modo de
+apertura, buffer, indicadores de error y EOF. Se usa como referencia
+en todas las operaciones sobre ese archivo.
+
+5. Que significa el siguiente trozo de programa?
+   FILE *fich;
+   if ((fich = fopen("nomfich.dat", "r")) == NULL)
+       printf("Error en la apertura...");
+
+Declara un puntero fich de tipo FILE. Intenta abrir el archivo
+"nomfich.dat" en modo lectura ("r"). Si fopen retorna NULL (el archivo
+no existe o no se puede acceder), imprime un mensaje de error.
+Es un archivo de TEXTO abierto en modo lectura.
+
+6. Que tipo de apertura tienen los siguientes archivos?
+   FILE *datos = fopen("nombres.dat","r");   -> Lectura (texto)
+   datos = fopen("nombres.dat","w");          -> Escritura (crea o trunca)
+   datos = fopen("nombres.dat","a");          -> Append (escribe al final)
+   datos = fopen("nombres.dat","ra");         -> MODO INVALIDO (retorna NULL)
+
+7. Que representa el siguiente trozo de programa?
+   FILE *parch;
+   if((parch=fopen("c:\\banco.dat","rb"))==NULL)
+       printf("\nEl archivo no puede ser abierto");
+   if((fclose(parch))==-1)
+       printf("\nNo se pudo cerrar el archivo");
+   else
+       printf("\nEl archivo se cerro exitosamente");
+
+Declara el puntero parch, abre "c:\banco.dat" en modo lectura binaria
+("rb"). Si no puede abrirse imprime error. Luego cierra el archivo con
+fclose(); si retorna -1 hay error al cerrar, de lo contrario confirma
+el cierre exitoso.
+El archivo es de tipo BINARIO abierto en modo lectura.
